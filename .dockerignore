@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+credentials
+data
+*.db
+*.session*
+.venv
+venv
+__pycache__
+.pytest_cache
+tests
+work

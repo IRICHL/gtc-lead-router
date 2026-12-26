@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Вход · GTC Lead Router</title>
+    <link rel="stylesheet" href="/assets/theme.css" />
+  </head>
+  <body class="login">
+    <section class="card">
+      <div class="eyebrow">GTC Lead Router</div>
+      <h1>Распределитель лидов</h1>
+      <p class="muted">
+        Войдите, чтобы управлять источниками и отслеживать доставку.
+      </p>
+      {% if demo %}
+      <p class="pill">Демонстрация · синтетические данные</p>
+      <p class="small muted">
+        Пароль для локального демо: <code>demo-password</code>
+      </p>
+      {% endif %}
+      <form id="login">
+        <label
+          >Пароль<input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            required /></label
+        ><button class="primary">Войти</button>
+        <div id="notice" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+    <script>
+      document.querySelector("form").onsubmit = async (e) => {
+        e.preventDefault();
+        const button = e.target.querySelector("button");
+        button.disabled = true;
+        try {
+          const r = await fetch("/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              password: document.querySelector("#password").value,
+            }),
+          });
+          if (!r.ok) throw Error("Не удалось войти. Проверьте пароль.");
+          location.href = "/";
+        } catch (e) {
+          document.querySelector("#notice").textContent = e.message;
+        } finally {
+          button.disabled = false;
+        }
+      };
+    </script>
+  </body>
+</html>

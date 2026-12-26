@@ -1,0 +1,13 @@
+services:
+  router:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DEMO_MODE: "true"
+      DATABASE_URL: sqlite+aiosqlite:///./data/router.db
+    volumes:
+      - router-data:/app/data
+    restart: unless-stopped
+volumes:
+  router-data:

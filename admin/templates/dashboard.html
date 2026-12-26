@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Обзор · GTC Lead Router</title>
+    <link rel="stylesheet" href="/assets/theme.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          GTC<span style="color: #60a5fa"> / </span>Router<small
+            >Распределение лидов</small
+          >
+        </div>
+        <nav>
+          <a href="#overview">Обзор</a><a href="#sources">Источники</a
+          ><a href="#routes">Направления</a
+          ><a href="#deliveries">Журнал доставки</a>
+        </nav>
+        <footer>Google Sheets → CRM<br />Чекко по ИНН организации</footer>
+      </aside>
+      <main id="overview">
+        <header>
+          <span class="eyebrow">Панель управления</span>
+          <div class="actions">
+            <span class="pill"
+              >{% if demo %}Демо{% else %}Рабочий режим{% endif %}</span
+            ><button id="logout" class="small">Выйти</button>
+          </div>
+        </header>
+        <section class="hero">
+          <div>
+            <div class="eyebrow">Поток лидов</div>
+            <h1>Каждый лид — в нужное направление</h1>
+            <p>
+              {% if demo %}Шесть тестовых лидов и четыре направления. Первый
+              запуск покажет одну ошибку; повторный отправит только
+              недоставленный лид.{% else %}Запустите обработку входящих таблиц и
+              проверьте результаты доставки в журнале.{% endif %}
+            </p>
+          </div>
+          <div class="actions">
+            <button id="run" class="primary">Обработать лиды</button>{% if demo
+            %}<button id="reset">Сбросить демо</button>{% endif %}
+          </div>
+        </section>
+        <div class="stats">
+          <section class="card">
+            <div class="stat-label">Активные источники</div>
+            <div id="sourceCount" class="stat-value">—</div>
+          </section>
+          <section class="card">
+            <div class="stat-label">Доставлено в направления</div>
+            <div id="sentCount" class="stat-value">—</div>
+          </section>
+          <section class="card">
+            <div class="stat-label">Ошибки доставки</div>
+            <div id="failedCount" class="stat-value">—</div>
+          </section>
+          <section class="card">
+            <div class="stat-label">Нужна сверка</div>
+            <div id="uncertainCount" class="stat-value">—</div>
+          </section>
+        </div>
+        <section class="card">
+          <div class="row">
+            <div>
+              <h2 style="margin-bottom: 6px">Обработка по расписанию</h2>
+              <span id="lastRun" class="muted small">Ещё не запускалась</span>
+            </div>
+            <button id="scheduler">Включить</button>
+          </div>
+        </section>
+        <div id="notice" role="status" aria-live="polite"></div>
+        <div class="grid">
+          <section class="card" id="sources">
+            <h2>Источники</h2>
+            <div id="sourceList"></div>
+            <details>
+              <summary>Добавить Google-таблицу</summary>
+              <form id="sourceForm" class="form-grid">
+                <label
+                  >Название<input
+                    name="name"
+                    required
+                    maxlength="120"
+                    placeholder="Входящие заявки" /></label
+                ><label
+                  >ID таблицы<input
+                    name="sheet_id"
+                    required
+                    placeholder="ID из адреса Google Sheets" /></label
+                ><label
+                  >Лист<input name="worksheet" value="Лиды" required /></label
+                ><button class="primary">Добавить источник</button>
+              </form>
+            </details>
+          </section>
+          <section class="card" id="routes">
+            <h2>Направления</h2>
+            <div id="routeList"></div>
+            <details>
+              <summary>Добавить направление</summary>
+              <form id="routeForm" class="form-grid">
+                <label
+                  >Источник<select
+                    name="source_id"
+                    id="sourceSelect"
+                    required
+                  ></select></label
+                ><label
+                  >Название<input
+                    name="name"
+                    required
+                    maxlength="120"
+                    placeholder="CRM отдела продаж" /></label
+                ><label
+                  >Тип<select name="kind" id="kind">
+                    <option value="google_sheet">Google Sheets</option>
+                    <option value="bitrix">Bitrix24</option>
+                    <option value="recrutcrm">RecrutCRM</option>
+                    <option value="callresult">CallResult</option>
+                  </select></label
+                ><label
+                  >Объект Bitrix24<select name="entity">
+                    <option value="lead">Лид</option>
+                    <option value="deal">Сделка</option>
+                  </select></label
+                ><label>ID таблицы назначения<input name="sheet_id" /></label
+                ><label
+                  >Лист назначения<input name="worksheet" value="Лиды" /></label
+                ><label
+                  >Воронка Bitrix24 (ID)<input
+                    name="category_id"
+                    type="number"
+                    min="0"
+                    value="0" /></label
+                ><label
+                  >Стадия сделки<input
+                    name="stage_id"
+                    placeholder="C1:NEW" /></label
+                ><label class="wide"
+                  ><span
+                    ><input type="checkbox" name="checko" /> Добавлять данные
+                    Чекко по ИНН</span
+                  ></label
+                ><button class="primary wide">Добавить направление</button>
+              </form>
+              <p class="muted small">
+                Ключи API и адреса CRM задаются в окружении сервера. Для
+                расширенных параметров используйте API из README.
+              </p>
+            </details>
+          </section>
+        </div>
+        <section class="card" id="deliveries">
+          <div class="row">
+            <h2>Журнал доставки</h2>
+            <span class="muted small">Последние 100 записей</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Лид</th>
+                  <th>Направление</th>
+                  <th>Статус</th>
+                  <th>Попытки</th>
+                  <th>Результат</th>
+                </tr>
+              </thead>
+              <tbody id="deliveryList"></tbody>
+            </table>
+          </div>
+          <p class="muted small">
+            «Нужна сверка» означает, что сервис мог принять запрос. Проверьте
+            результат у получателя перед повторной отправкой.
+          </p>
+        </section>
+      </main>
+    </div>
+    <dialog id="resolveDialog">
+      <h2>Сверка с получателем</h2>
+      <p>
+        Проверьте лид в целевой системе. Выберите результат проверки:
+        подтверждение отсутствия разрешит повторную отправку при следующем
+        запуске.
+      </p>
+      <div class="actions">
+        <button id="confirmSent" class="primary">Лид уже есть</button
+        ><button id="confirmAbsent">Лида точно нет</button
+        ><button id="closeDialog">Отмена</button>
+      </div>
+    </dialog>
+    <script>
+      let state = {},
+        resolveId = null;
+      const $ = (s) => document.querySelector(s);
+      const labels = {
+        sent: "Доставлено",
+        duplicate: "Уже есть",
+        failed: "Ошибка",
+        uncertain: "Нужна сверка",
+        sending: "Отправляется",
+        pending: "Ожидает",
+      };
+      const errors = {
+        demo_temporary_rejection: "Демо: временный отказ",
+        source_read_failed: "Не удалось прочитать источник",
+        inn_required: "Не указан ИНН",
+        checko_key_missing: "Не задан ключ Чекко",
+        checko_not_found: "Организация не найдена",
+        checko_unavailable: "Чекко недоступен",
+        destination_rejected: "Получатель отклонил запрос",
+        connection_failed: "Не удалось подключиться",
+        manually_reconciled: "Результат подтверждён вручную",
+      };
+      function text(tag, value, cls) {
+        const node = document.createElement(tag);
+        node.textContent = value;
+        if (cls) node.className = cls;
+        return node;
+      }
+      function notice(message, bad = false) {
+        $("#notice").textContent = message;
+        $("#notice").className = bad ? "error-text" : "";
+      }
+      async function api(url, body) {
+        const r = await fetch(
+          url,
+          body === undefined
+            ? {}
+            : {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              },
+        );
+        if (r.status === 401) {
+          location.href = "/login";
+          throw Error("Требуется вход");
+        }
+        if (!r.ok) {
+          const data = await r.json().catch(() => ({}));
+          throw Error(
+            typeof data.detail === "string"
+              ? data.detail
+              : "Проверьте заполнение полей (" + r.status + ")",
+          );
+        }
+        return r.json();
+      }
+      async function refresh() {
+        state = await api("/api/state");
+        $("#sourceCount").textContent = state.sources.filter(
+          (s) => s.active,
+        ).length;
+        $("#sentCount").textContent =
+          (state.counts.sent || 0) + (state.counts.duplicate || 0);
+        $("#failedCount").textContent = state.counts.failed || 0;
+        $("#uncertainCount").textContent = state.counts.uncertain || 0;
+        $("#scheduler").textContent = state.scheduler
+          ? "Выключить"
+          : "Включить";
+        $("#run").disabled = state.busy;
+        $("#lastRun").textContent = state.last_run
+          ? "Последний запуск: " +
+            new Date(state.last_run.finished_at).toLocaleString("ru-RU") +
+            " · обработано строк: " +
+            state.last_run.marked
+          : "Ещё не запускалась";
+        $("#sourceList").replaceChildren();
+        $("#sourceSelect").replaceChildren();
+        for (const s of state.sources) {
+          const row = text("div", "", "row");
+          row.append(
+            text("p", s.name),
+            text("span", s.worksheet, "muted small"),
+          );
+          $("#sourceList").append(row);
+          const option = text("option", s.name);
+          option.value = s.id;
+          $("#sourceSelect").append(option);
+        }
+        if (!state.sources.length)
+          $("#sourceList").append(
+            text("p", "Добавьте входную Google-таблицу.", "empty"),
+          );
+        $("#routeList").replaceChildren();
+        for (const r of state.routes) {
+          const row = text("div", "", "row");
+          const label = text("p", r.name);
+          if (r.checko) label.append(text("small", " · Чекко", "muted"));
+          const b = text(
+            "button",
+            r.active ? "Включено" : "Выключено",
+            "small",
+          );
+          b.onclick = () =>
+            perform(() => api("/api/routes/" + r.id + "/toggle", {}));
+          row.append(label, b);
+          $("#routeList").append(row);
+        }
+        if (!state.routes.length)
+          $("#routeList").append(
+            text("p", "Добавьте направление для источника.", "empty"),
+          );
+        $("#deliveryList").replaceChildren();
+        for (const d of state.deliveries) {
+          const row = document.createElement("tr");
+          row.append(
+            text("td", d.phone),
+            text(
+              "td",
+              state.routes.find((r) => r.id === d.route_id)?.name ||
+                String(d.route_id),
+              "wrap",
+            ),
+          );
+          const status = text("td", "");
+          status.append(
+            text("span", labels[d.status] || d.status, "status " + d.status),
+          );
+          row.append(status, text("td", d.attempts));
+          const result = text("td", errors[d.error] || d.error || "—", "wrap");
+          if (d.status === "uncertain") {
+            const b = text("button", "Сверить", "small");
+            b.onclick = () => {
+              resolveId = d.id;
+              $("#resolveDialog").showModal();
+            };
+            result.append(document.createElement("br"), b);
+          }
+          row.append(result);
+          $("#deliveryList").append(row);
+        }
+      }
+      async function perform(fn, message = "Сохранено") {
+        try {
+          await fn();
+          notice(message);
+          await refresh();
+        } catch (e) {
+          notice(e.message, true);
+        }
+      }
+      $("#run").onclick = async () => {
+        const b = $("#run");
+        b.disabled = true;
+        notice("Обрабатываем лиды…");
+        try {
+          const result = await api("/api/run", {});
+          notice(
+            result.busy
+              ? "Обработка уже запущена"
+              : "Готово: доставок " +
+                  result.sent +
+                  ", ошибок " +
+                  result.failed +
+                  ", строк отмечено " +
+                  result.marked +
+                  (result.source_errors
+                    ? ". Ошибки источников: " + result.source_errors
+                    : ""),
+          );
+          await refresh();
+        } catch (e) {
+          notice(e.message, true);
+        } finally {
+          b.disabled = false;
+        }
+      };
+      $("#reset")?.addEventListener("click", () =>
+        perform(() => api("/api/demo/reset", {}), "Демонстрация сброшена"),
+      );
+      $("#scheduler").onclick = () =>
+        perform(() => api("/api/scheduler", { enabled: !state.scheduler }));
+      $("#logout").onclick = async () => {
+        await api("/logout", {});
+        location.href = "/login";
+      };
+      $("#sourceForm").onsubmit = (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target));
+        perform(() => api("/api/sources", data), "Источник добавлен");
+      };
+      $("#routeForm").onsubmit = (e) => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(e.target));
+        let config = {};
+        if (d.kind === "google_sheet")
+          config = { sheet_id: d.sheet_id, worksheet: d.worksheet };
+        if (d.kind === "bitrix") {
+          config = { entity: d.entity };
+          if (d.entity === "deal")
+            Object.assign(config, {
+              category_id: Number(d.category_id),
+              stage_id: d.stage_id,
+            });
+        }
+        perform(
+          () =>
+            api("/api/routes", {
+              source_id: Number(d.source_id),
+              name: d.name,
+              kind: d.kind,
+              checko: !!d.checko,
+              config,
+            }),
+          "Направление добавлено",
+        );
+      };
+      $("#closeDialog").onclick = () => $("#resolveDialog").close();
+      for (const [id, action] of [
+        ["#confirmSent", "confirmed_sent"],
+        ["#confirmAbsent", "confirmed_absent"],
+      ])
+        $(id).onclick = () => {
+          const deliveryId = resolveId;
+          $("#resolveDialog").close();
+          perform(
+            () => api("/api/deliveries/" + deliveryId + "/resolve", { action }),
+            "Результат сверки сохранён",
+          );
+        };
+      refresh().catch((e) => notice(e.message, true));
+      setInterval(() => refresh().catch(() => {}), 15000);
+    </script>
+  </body>
+</html>
